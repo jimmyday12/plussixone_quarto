@@ -9,10 +9,11 @@ name: Quarto Publish
 
 jobs:
   build-deploy:
-    # Pinned: ubuntu-latest moved to 26.04 in Nov 2026, where Posit has no
-    # binaries for this project's R 4.2 and some packages (e.g. later) fail
-    # to compile from source against the newer glibc
-    runs-on: ubuntu-24.04
+    # Pinned explicitly (not ubuntu-latest) so a future runner image change
+    # can't silently break the R/renv setup. When moving to a new Ubuntu
+    # release, check Posit Package Manager has binaries for it and bump
+    # cache-version below.
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     steps:
@@ -26,24 +27,31 @@ jobs:
       - name: Install R
         uses: r-lib/actions/setup-r@v2
         with:
-          r-version: '4.2.0'
+          r-version: '4.6.2'
+          use-public-rspm: true
           
       - name: Install system Dependencies
         run: >
           sudo apt-get update && sudo apt-get install --yes
           libcurl4-openssl-dev
+          libssl-dev
+          libxml2-dev
+          libgit2-dev
           libharfbuzz-dev
           libfribidi-dev
-          libfreetype6-dev
+          libfreetype-dev
           libpng-dev
-          libtiff5-dev
+          libtiff-dev
           libjpeg-dev
-          libfontconfig1-dev
+          libwebp-dev
+          libfontconfig-dev
+          libicu-dev
+          libuv1-dev
 
       - name: Install R Dependencies from R env
         uses: r-lib/actions/setup-renv@v2
         with:
-          cache-version: 1
+          cache-version: 2
 
       - name: Render and Publish
         uses: quarto-dev/quarto-actions/publish@v2

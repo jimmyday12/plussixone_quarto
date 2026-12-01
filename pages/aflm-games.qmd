@@ -234,7 +234,7 @@ create_table <- function(predictions, outcome_cols) {
         maxWidth = 60,
         align    = "center",
         cell     = function(value) {
-          if (is.na(value)) return("–")
+          if (is.na(value)) return("\u2013")
           as.character(value)
         }
       ),
@@ -244,7 +244,7 @@ create_table <- function(predictions, outcome_cols) {
         maxWidth = 60,
         align    = "center",
         cell     = function(value) {
-          if (is.na(value)) return("–")
+          if (is.na(value)) return("\u2013")
           if (value > 0) paste0("+", value) else as.character(value)
         }
       ),
@@ -254,7 +254,7 @@ create_table <- function(predictions, outcome_cols) {
         maxWidth = 45,
         align    = "center",
         cell     = function(value) {
-          if (is.na(value))   return("–")
+          if (is.na(value))   return("\u2013")
           if (isTRUE(value))  return("\u2705")   # ✅
           return("\u274C")                        # ❌
         }
