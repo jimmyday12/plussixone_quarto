@@ -9,7 +9,10 @@ name: Quarto Publish
 
 jobs:
   build-deploy:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04 in Nov 2026, where Posit has no
+    # binaries for this project's R 4.2 and some packages (e.g. later) fail
+    # to compile from source against the newer glibc
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
