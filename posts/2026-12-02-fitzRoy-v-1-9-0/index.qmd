@@ -53,19 +53,22 @@ Rounds are numbered the way footywire numbers them, so Opening Round is `0` and 
 
 `fetch_player_details()` with `source = "AFL"` had a couple of ways of returning nothing at all.
 
-**Sir Doug Nicholls Round.** During that round the AFL API switches to Indigenous team names and abbreviations ("Kuwarna"/`KUW` for Adelaide, "Narrm"/`NAR` for Melbourne, and so on). fitzRoy was matching your `team` against those display names, so asking for "Adelaide" found nothing and returned 0 rows ([#261](https://github.com/jimmyday12/fitzRoy/issues/261), [#262](https://github.com/jimmyday12/fitzRoy/issues/262)). Teams are now matched on the API's stable club fields, so this works whatever week it is:
+**Sir Doug Nicholls Round.** During that round the AFL API switches to Indigenous team names and abbreviations ("Kuwarna"/`KUW` for Adelaide, "Narrm"/`NAR` for Melbourne, and so on). fitzRoy was matching your `team` against those display names, so asking for "Adelaide" found nothing and returned 0 rows ([#261](https://github.com/jimmyday12/fitzRoy/issues/261), [#262](https://github.com/jimmyday12/fitzRoy/issues/262)). Teams are now matched on the API's stable club fields, so this works whatever week it is.
 
-```{r team_names, eval=FALSE, include=TRUE}
-fetch_player_details(team = "Adelaide", source = "AFL")
+While I was in there, I also made `team` a lot more forgiving. Previously it had to be one of fitzRoy's 18 standard names, exactly. Now it accepts any club name, nickname, abbreviation or Indigenous name, in any case, and the `team` column in the result always uses the standard name, so you get the same output whichever you use:
+
+```{r team_names, eval=TRUE, include=TRUE}
+crows <- fetch_player_details(team = "Crows", source = "AFL")
+unique(crows$team)
 ```
-
-If you use `fetch_player_details_afl()` with `official_teams = TRUE`, you can also give the team as a club name, nickname, abbreviation or Indigenous name, in any case:
 
 ```{r team_aliases, eval=FALSE, include=TRUE}
-fetch_player_details_afl(team = "Crows", official_teams = TRUE)
-fetch_player_details_afl(team = "ADEL", official_teams = TRUE)
-fetch_player_details_afl(team = "Kuwarna", official_teams = TRUE)
+fetch_player_details(team = "Adelaide", source = "AFL")
+fetch_player_details(team = "ADEL", source = "AFL")
+fetch_player_details(team = "Kuwarna", source = "AFL")
 ```
+
+If you'd rather the `team` column kept the name you passed in, set `official_teams = TRUE`. `fetch_player_details()` used to quietly ignore that argument; it now passes it through.
 
 And if a team genuinely can't be matched, you now get an error that tells you so, along with the valid options, rather than an empty tibble ([#295](https://github.com/jimmyday12/fitzRoy/issues/295)).
 
@@ -101,6 +104,7 @@ A few functions had a season hard-coded as their default. `fetch_outofcontract()
 -   Fixed `fetch_player_details(current = FALSE, source = "AFL")` erroring on every call ([#295](https://github.com/jimmyday12/fitzRoy/issues/295))
 -   Fixed `fetch_player_details()` returning 0 rows during Sir Doug Nicholls Round ([#261](https://github.com/jimmyday12/fitzRoy/issues/261), [#262](https://github.com/jimmyday12/fitzRoy/issues/262))
 -   Fixed `fetch_player_details_afl(comp = "AFLW", team = ...)` returning no players
+-   Fixed `fetch_player_details()` ignoring `official_teams`
 -   Fixed `fetch_player_stats_footywire()` ignoring `round_number` ([#252](https://github.com/jimmyday12/fitzRoy/issues/252))
 
 ## Under the hood
