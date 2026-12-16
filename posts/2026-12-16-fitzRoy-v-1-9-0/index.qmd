@@ -1,11 +1,7 @@
 ---
 title: "fitzRoy v1.9.0 on CRAN"
 author: "James Day"
-date: "2026-12-02"
-# Remove `draft` (and set `date` to the acceptance date) once 1.9.0 is on CRAN
-# and renv.lock has been bumped to fitzRoy 1.9.0, so the chunks below run
-# against the released version.
-draft: true
+date: "2026-12-16"
 execute:
   error: TRUE
 ---

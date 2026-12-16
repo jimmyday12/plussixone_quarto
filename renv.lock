@@ -1671,7 +1671,7 @@
     },
     "fitzRoy": {
       "Package": "fitzRoy",
-      "Version": "1.8.0",
+      "Version": "1.9.0",
       "Source": "Repository",
       "Title": "Easily Scrape and Process AFL Data",
       "Authors@R": "c(person(given = \"James\", family = \"Day\", role = c(\"cre\", \"aut\"), email = \"jamesthomasday@gmail.com\"), person(given = \"Robert\", family = \"Nguyen\", role = \"aut\", email = \"nguyen.n.robert@gmail.com\"), person(given = \"Matthew\", family = \"Erbs\", role = \"ctb\", email = \"matthew.erbs@merbla.com\"), person(given = \"Oscar\", family = \"Lane\", role = \"aut\", email = \"lane.oscar@gmail.com\"), person(given = \"Jason\", family = \"Zivkovic\", role = \"ctb\", email = \"jaseziv83@gmail.com\"), person(given = \"Jacob\",  family = \"Holden\",  role = \"ctb\",  email = \"jlholden26@gmail.com\"))",
