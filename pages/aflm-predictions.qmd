@@ -294,8 +294,18 @@ time <- lubridate::with_tz(Sys.time(), tzone = "Australia/Melbourne") %>%
 date <- lubridate::with_tz(Sys.Date(), tzone = "Australia/Melbourne") %>%
   format("%b %d")
 
+# What the projections are as of
+stage <- if (new_season) {
+  "pre-season projections"
+} else if (home_away_ongoing) {
+  paste("projections after Round", rnd)
+} else {
+  "finals"
+}
+
 div(
   class = "standings",
+  tags$h3(class = "season-title", paste0(seas, " season: ", stage)),
   paste0("Last updated ", date, " at ", time),
   tbl,
   if (has_att_def) div(
@@ -313,6 +323,12 @@ tags$link(href = "https://fonts.googleapis.com/css?family=Karla:400,700|Fira+Mon
 ```
 
 ```{css, echo=FALSE}
+.season-title {
+  margin: 8px 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
 .standings {
   font-family: Karla, "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 14px;

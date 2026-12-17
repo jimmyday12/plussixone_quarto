@@ -16,17 +16,20 @@ library(tidyverse)
 
 data_url <- "https://raw.githubusercontent.com/jimmyday12/plussixoneblog/main/data_files/processed-data/"
 
-current_season <- 2026
+results <- read_csv(paste0(data_url, "AFLM_results.csv"), show_col_types = FALSE)
 
-# Load predictions history and results
+# The season shown is the one the current predictions are for (2027 in the
+# pre-season); with no predictions it falls back to the latest season played.
+upcoming <- read_csv(paste0(data_url, "AFLM_predictions.csv"), show_col_types = FALSE)
+current_season <- if (nrow(upcoming) > 0) max(upcoming$Season) else max(results$Season)
+
+# Load predictions history
 predictions_history <- read_csv(
   paste0(data_url, "AFLM_predictions_history_", current_season, ".csv"),
   show_col_types = FALSE
 ) %>%
   mutate(Time         = as.character(Time),
          Predicted_At = as.character(Predicted_At))
-
-results <- read_csv(paste0(data_url, "AFLM_results.csv"), show_col_types = FALSE)
 
 actuals <- results %>%
   filter(Season == current_season) %>%
@@ -307,6 +310,7 @@ round_tables <- tagList(lapply(all_rounds, function(r) {
 
 div(
   class = "standings",
+  tags$h3(class = "season-title", paste(current_season, "season")),
   div(
     style = "display:flex; align-items:center; gap:16px; margin-bottom:12px;",
     paste0("Last updated ", date, " at ", time),
@@ -352,6 +356,12 @@ document.addEventListener('DOMContentLoaded', function() {
 ```
 
 ```{css, echo=FALSE}
+.season-title {
+  margin: 8px 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
 .standings {
   font-family: Karla, "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 14px;
