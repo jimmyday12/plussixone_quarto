@@ -17,11 +17,27 @@ library(tidyverse)
 
 data_url <- "https://raw.githubusercontent.com/jimmyday12/plussixoneblog/main/data_files/processed-data/"
 
-results        <- read_csv(file = paste0(data_url, "AFLM_results.csv"))
-sims_combined  <- read_csv(file = paste0(data_url, "AFLM_sims_combined.csv"))
-ongoing_status <- read_csv(file = paste0(data_url, "AFLM_home_away_ongoing.csv"))
-elo            <- read_csv(file = paste0(data_url, "AFLM_elo.csv"))
+source("../R/fetch-helpers.R")
 
+# Each download is retried a few times; NULL means it still failed.
+results        <- read_csv_retry(paste0(data_url, "AFLM_results.csv"))
+sims_combined  <- read_csv_retry(paste0(data_url, "AFLM_sims_combined.csv"))
+ongoing_status <- read_csv_retry(paste0(data_url, "AFLM_home_away_ongoing.csv"))
+elo            <- read_csv_retry(paste0(data_url, "AFLM_elo.csv"))
+
+data_ok <- !any(map_lgl(
+  list(results, sims_combined, ongoing_status, elo), is.null
+))
+
+# With no data, skip the rest of the page and show a note instead.
+knitr::opts_chunk$set(eval = data_ok)
+```
+
+```{r unavailable, echo=FALSE, eval=!data_ok}
+data_unavailable_note()
+```
+
+```{r ongoing, include=FALSE}
 home_away_ongoing <- ongoing_status$home_away_ongoing[1]
 ```
 

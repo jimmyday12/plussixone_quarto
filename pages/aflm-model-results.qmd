@@ -15,25 +15,43 @@ library(reactable)
 library(htmltools)
 
 # ── Squiggle API ──────────────────────────────────────────────────────────────
+source("../R/fetch-helpers.R")
+
+# Returns a tibble of tips (empty if Squiggle has none for that year yet),
+# or NULL if the request still failed after retrying.
 squiggle_tips <- function(year) {
   url <- paste0(
     "https://api.squiggle.com.au/?q=tips;source=7;complete=100;year=", year
   )
-  resp <- tryCatch(
-    jsonlite::fromJSON(url, flatten = TRUE),
-    error = function(e) NULL
-  )
-  if (is.null(resp) || length(resp$tips) == 0) return(NULL)
+  resp <- read_json_retry(url, flatten = TRUE)
+  if (is.null(resp)) return(NULL)
+  if (length(resp$tips) == 0) return(tibble())
   as_tibble(resp$tips)
 }
 
 current_year <- as.integer(format(Sys.Date(), "%Y"))
 years        <- 2018:current_year
 
-raw <- map(years, squiggle_tips) %>%
-  compact() %>%
-  bind_rows()
+fetched <- map(years, squiggle_tips)
 
+# Only show the page's tables if every past season came back. A season that
+# failed would otherwise drop silently out of the all-time numbers. The
+# current year may have no tips yet (pre-season), so as before it is simply
+# left out if it can't be fetched.
+failed  <- map_lgl(fetched, is.null)
+data_ok <- !any(failed[years < current_year])
+raw     <- bind_rows(fetched)
+data_ok <- data_ok && "year" %in% names(raw)
+
+# With no data, skip the rest of the page and show a note instead.
+knitr::opts_chunk$set(eval = data_ok)
+```
+
+```{r unavailable, echo=FALSE, eval=!data_ok}
+data_unavailable_note()
+```
+
+```{r tidy, include=FALSE}
 # ── Tidy up ───────────────────────────────────────────────────────────────────
 tips <- raw %>%
   mutate(
