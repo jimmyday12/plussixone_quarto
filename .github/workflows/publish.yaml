@@ -7,6 +7,15 @@ on:
 
 name: Quarto Publish
 
+# One publish at a time. Without this, two runs started close together (say,
+# two merges a minute apart) both deploy, and whichever finishes last wins,
+# which can put an older version of the site back. Queued runs wait instead of
+# being cancelled, so the newest one always deploys last; GitHub keeps only the
+# newest waiting run, which builds the latest main anyway.
+concurrency:
+  group: quarto-publish
+  cancel-in-progress: false
+
 jobs:
   build-deploy:
     # Pinned explicitly (not ubuntu-latest) so a future runner image change

@@ -327,7 +327,9 @@ create_table <- function(predictions, outcome_cols) {
 ```{r table_display, echo=FALSE}
 time <- lubridate::with_tz(Sys.time(), tzone = "Australia/Melbourne") %>%
   format("%I:%M%p")
-date <- lubridate::with_tz(Sys.Date(), tzone = "Australia/Melbourne") %>%
+# Sys.Date() is the server's (UTC) date, so take the date from the
+# Melbourne time as well; otherwise morning publishes show yesterday.
+date <- lubridate::with_tz(Sys.time(), tzone = "Australia/Melbourne") %>%
   format("%b %d")
 
 # Build round selector options
