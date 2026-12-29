@@ -16,18 +16,38 @@ library(tidyverse)
 
 data_url <- "https://raw.githubusercontent.com/jimmyday12/plussixoneblog/main/data_files/processed-data/"
 
-results <- read_csv(paste0(data_url, "AFLM_results.csv"), show_col_types = FALSE)
+source("../R/fetch-helpers.R")
+
+# Each download is retried a few times; NULL means it still failed.
+results <- read_csv_retry(paste0(data_url, "AFLM_results.csv"), show_col_types = FALSE)
 
 # The season shown is the one the current predictions are for (2027 in the
 # pre-season); with no predictions it falls back to the latest season played.
-upcoming <- read_csv(paste0(data_url, "AFLM_predictions.csv"), show_col_types = FALSE)
-current_season <- if (nrow(upcoming) > 0) max(upcoming$Season) else max(results$Season)
+upcoming <- read_csv_retry(paste0(data_url, "AFLM_predictions.csv"), show_col_types = FALSE)
 
-# Load predictions history
-predictions_history <- read_csv(
-  paste0(data_url, "AFLM_predictions_history_", current_season, ".csv"),
-  show_col_types = FALSE
-) %>%
+predictions_history <- NULL
+if (!is.null(results) && !is.null(upcoming)) {
+  current_season <- if (nrow(upcoming) > 0) max(upcoming$Season) else max(results$Season)
+
+  # Load predictions history
+  predictions_history <- read_csv_retry(
+    paste0(data_url, "AFLM_predictions_history_", current_season, ".csv"),
+    show_col_types = FALSE
+  )
+}
+
+data_ok <- !is.null(predictions_history)
+
+# With no data, skip the rest of the page and show a note instead.
+knitr::opts_chunk$set(eval = data_ok)
+```
+
+```{r unavailable, echo=FALSE, eval=!data_ok}
+data_unavailable_note()
+```
+
+```{r prep_games, include=FALSE}
+predictions_history <- predictions_history %>%
   mutate(Time         = as.character(Time),
          Predicted_At = as.character(Predicted_At))
 
